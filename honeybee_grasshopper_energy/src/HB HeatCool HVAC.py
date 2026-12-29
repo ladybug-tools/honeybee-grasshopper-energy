@@ -62,7 +62,7 @@ of occupancy is so low that infiltration is enough to meet fresh air demand.
 
 ghenv.Component.Name = "HB HeatCool HVAC"
 ghenv.Component.NickName = 'HeatCoolHVAC'
-ghenv.Component.Message = '1.10.1'
+ghenv.Component.Message = '1.10.2'
 ghenv.Component.Category = 'HB-Energy'
 ghenv.Component.SubCategory = '4 :: HVAC'
 ghenv.Component.AdditionalHelpFromDocStrings = '4'
@@ -148,6 +148,10 @@ if all_required_inputs(ghenv.Component):
     vintage = vintages[_vintage_]  # get the vintage of the HVAC
     name = clean_and_id_ep_string('Heat-Cool HVAC') if _name_ is None else clean_ep_string(_name_)
 
+    # prepare warning messages related to conflicting ventilation specs
+    vent_msg = '{} has been specified on the HVAC but unit_vents_ is not True, ' \
+        'meaning there is no ventilation.'
+
     # create the HVAC
     hvac = hvac_class(name, vintage, _sys_name)
     if _name_ is not None:
@@ -156,12 +160,18 @@ if all_required_inputs(ghenv.Component):
         hvac.unit_ventilators= unit_vents_
     if sensible_hr_:
         hvac.sensible_heat_recovery= sensible_hr_
+        if not unit_vents_:
+            give_warning(ghenv.Component, vent_msg.format('Sensible heat recovery'))
     if latent_hr_:
         hvac.latent_heat_recovery= latent_hr_
+        if not unit_vents_:
+            give_warning(ghenv.Component, vent_msg.format('Latent heat recovery'))
     if vent_avail_sch_ is not None:
         if isinstance(vent_avail_sch_, str):
             vent_avail_sch_ = schedule_by_identifier(vent_avail_sch_)
         hvac.vent_availability_schedule = vent_avail_sch_
+        if not unit_vents_:
+            give_warning(ghenv.Component, vent_msg.format('Ventilation availability'))
 
     # apply the HVAC system to the rooms
     no_setp_rooms = []
