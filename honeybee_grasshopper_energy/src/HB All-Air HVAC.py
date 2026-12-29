@@ -54,6 +54,14 @@ than systems that separate ventilation from the meeting of thermal loads.
         dcv_: Boolean to note whether demand controlled ventilation should be
             used on the system, which will vary the amount of ventilation air
             according to the occupancy schedule of the zone. (Default: False).
+        vent_avail_sch_: An optional On/Off discrete schedule to specify when dampers
+            for outdoor fresh air are closed and system fans are run only for
+            heating/cooling loads (not ventilation). Specifying a schedule
+            that shuts off ventilation during unoccupied hours (a value of 0 in the
+            schedule) will not only reduce heating and cooling load by preventing
+            outdoor air from flowing but will also reduce fan electric energy.
+            If None, the system fans and outdoor air system will be always
+            on. (Default: None).
 
     Returns:
         report: Reports, errors, warnings, etc.
@@ -62,7 +70,7 @@ than systems that separate ventilation from the meeting of thermal loads.
 
 ghenv.Component.Name = "HB All-Air HVAC"
 ghenv.Component.NickName = 'AllAirHVAC'
-ghenv.Component.Message = '1.10.0'
+ghenv.Component.Message = '1.10.1'
 ghenv.Component.Category = 'HB-Energy'
 ghenv.Component.SubCategory = '4 :: HVAC'
 ghenv.Component.AdditionalHelpFromDocStrings = '2'
@@ -150,6 +158,8 @@ if all_required_inputs(ghenv.Component):
 
     # create the HVAC
     hvac = hvac_class(name, vintage, _sys_name)
+    if _name_ is not None:
+        hvac.display_name = _name_
     if _economizer_ is not None:
         hvac.economizer_type = _economizer_
     if sensible_hr_ is not None:
@@ -158,8 +168,10 @@ if all_required_inputs(ghenv.Component):
         hvac.latent_heat_recovery = latent_hr_
     if dcv_:
         hvac.demand_controlled_ventilation = True
-    if _name_ is not None:
-        hvac.display_name = _name_
+    if vent_avail_sch_ is not None:
+        if isinstance(vent_avail_sch_, str):
+            vent_avail_sch_ = schedule_by_identifier(vent_avail_sch_)
+        hvac.vent_availability_schedule = vent_avail_sch_
 
     # apply the HVAC system to the rooms
     rel_rooms, no_setp_rooms = [], []
