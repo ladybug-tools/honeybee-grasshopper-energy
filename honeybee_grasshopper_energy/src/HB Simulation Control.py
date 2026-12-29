@@ -23,6 +23,21 @@ calculations to run.
             be run for the sizing periods. Default: False.
         _for_run_period_: Boolean for whether the simulation should
             be run for the run periods. Default: True.
+        _tol_loads_converge_: An optional number greater than 0 and less than or equal
+            to 0.5 for the fractional tolerance on zone loads that
+            determines when the warmup period has converged. If unspecified,
+            the EnergyPlus default of 0.04 will be used.
+        _tol_temp_converge_: An optional number greater than 0 and less than or
+            equal to 0.5 for the tolerance on zone temperatures
+            in delta C that determines when the warmup period has converged.
+            If unspecified, the EnergyPlus default of 0.4 will be used.
+        _max_warmup_: An optional positive integer for the maximum number
+            of warmup days that may be simulated before EnergyPlus gives up
+            on convergence. If unspecified, the EnergyPlus default of 25
+            will be used.
+        _min_warmup_: An optional positive integer for the minimum number
+            of warmup days that are always simulated before checking convergence.
+            If unspecified, the EnergyPlus default of 1 will be used.
 
     Returns:
         sim_control: A SimulationControl object that can be connected to the
@@ -32,7 +47,7 @@ calculations to run.
 
 ghenv.Component.Name = 'HB Simulation Control'
 ghenv.Component.NickName = 'SimControl'
-ghenv.Component.Message = '1.10.0'
+ghenv.Component.Message = '1.10.1'
 ghenv.Component.Category = 'HB-Energy'
 ghenv.Component.SubCategory = '5 :: Simulate'
 ghenv.Component.AdditionalHelpFromDocStrings = '3'
@@ -59,3 +74,12 @@ _for_run_period_ = _for_run_period_ if _for_run_period_ is not None else True
 # create the object
 sim_control = SimulationControl(_do_zone_sizing_, _do_system_sizing_, _do_plant_sizing_,
                                 _for_sizing_period_, _for_run_period_)
+
+if _tol_loads_converge_:
+    sim_control.loads_convergence_tolerance = _tol_loads_converge_
+if _tol_temp_converge_:
+    sim_control.temperature_convergence_tolerance = _tol_temp_converge_
+if _max_warmup_:
+    sim_control.maximum_warmup_days = _max_warmup_
+if _min_warmup_:
+    sim_control.minimum_warmup_days = _min_warmup_
